@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,489 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:var(--scroll); border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--inset); color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:var(--overlay); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:var(--inset); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px var(--shadow); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "De1hVxSmdnn", "tracker": "Social Media Research 竞对", "competitor": "drsingying_paedsdentist", "caption": "“Doctor, which toothpaste should I buy for my child?” 🦷\n\nI get this question at almost every check-up. So I went down the toothpaste aisle (and way too many product listings 😅) and read the labels of 66 kids’ toothpastes sold in Malaysia. Swipe to find yours \n\nLook at the ppm FIRST 👀\nThat’s the fluoride level, and fluoride has the strongest evidence for protecting teeth from cavities. Guidelines suggest 1000 ppm from the first tooth: a rice-grain smear under 3, a pea size from 3.\n\nWhat surprised me:\n🦖Many kids’ toothpastes here are only 500–600 ppm. Below 1000 ppm, the evidence for cavity protection is limited (your dentist may still suggest it for some children)\n🦖Fluoride-free doesn’t automatically mean “cleaner”. Some fluoride-free kids’ pastes still list SLS and parabens\n🦖A few say “with fluoride” but don’t tell you how much \n\nWhat about the extras?\n✅ SLS-free can help kids who get frequent mouth ulcers\n✅ Parabens are approved preservatives in tiny amounts, and easy to avoid if you ", "transcript": "", "brk": "Hook类型: 痛点直击 + 权威背书\n结构: 抛出高频家长提问 → 公布测评66款的数据发现 → 给出氟化物等核心挑选标准\n为什么火: 解决大马家长买牙膏的普遍迷茫，用严谨数据和专业身份建立极高信任\n改编角度: Dr Chan可化用此格式：“我调查了大马66款儿童益生菌/保湿乳”，直接切入湿疹或咳嗽敏感痛点", "my": "宝宝反复咳嗽、鼻子敏感、皮肤总是痒得一直抓？别担心，爸妈们先别着急！❤️\n\n很多爸妈以为，只要买最贵进口营养品、或者天天消毒家里，才能帮孩子调理好过敏体质。\n\n其实不是，很多时候是没有找到真正适合孩子的科学护理方法。\n\n第一点，做好日常营养基础。尝试提供多样化的食物，营造轻松的用餐环境，不强迫孩子进食，让孩子慢慢养成良好的饮食习惯，这比什么都重要。\n\n第二点，注意气管与鼻子敏感的科学管理。湿疹或气管敏感问题，经常看很多医生都不好，可以通过专科医疗和营养调理，找出真正的原因。\n\n第三点，给孩子建立健康的生活方式。规律的作息、适度的活动，加上以科学证据为基础的预防医学教育，从小帮助孩子建立免疫力。\n\n皮肤湿疹，经常伤风，经常咳嗽，气管敏感问题，看到很多医生都不好，然后通过朋友介绍过来找我。\n\n以前带孩子到处看医生却一直没有改善，卡在不知道该怎么真正帮孩子调理体质；找到对的方法后，孩子慢慢减少生病，爸妈也安心很多。\n\n如果你的孩子也经常咳嗽、伤风或有皮肤敏感问题，欢迎拨打电话 03-8062 3925 预约看诊，让 Dr Chan 来帮您。\n\n记住，耐心是关键！💕", "tags": "", "bait": false, "type": "Carousel", "likes": 2120, "comments": 205, "er": 8.61, "followers": 27000, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1hVxSmdnn/", "video": false, "ratio": 0, "score": 10.13, "status": "未处理", "x": 2.8}, {"id": "DejJmoOkZ4S", "tracker": "Social Media Research 竞对", "competitor": "drsingying_paedsdentist", "caption": "“Dr, can’t you just fill it?” 🦷\n\nI hear this almost every week, and I get it. A filling sounds smaller and simpler.\n\nBut she’s 5, and that back baby molar has to last until she’s 10–12. So I’m not asking “what’s quickest today?” I’m asking “what will still be there in 7 years?” \n\nSwipe to see why fillings struggle in baby teeth, what the latest research says, and when I’d still happily choose a filling 🦖🦖🦖\n\nAs a mum, the part I care about most: fewer redos, fewer repeat visits, fewer tears \n\nParents, what’s your biggest worry about crowns? \n\nTo my fellow young dentists: \ncase selection > material. Always.\n\nReferences\nNarbutaite et al. J Dent 2024\nTedesco et al. Evid Based Dent 2024\nInnes et al. Cochrane Database Syst Rev 2015\nBrenner et al. Healthcare 2025\nPires CW et al. 2018\n\n#paediatricdentist #kidsdentist #babyteeth #stainlesssteelcrown", "transcript": "", "brk": "Hook类型: 痛点直击 + 行业对话式开场\n结构: 抛出家长常见疑问 → 解释专业长远考量 → 引导左滑看科普/转化信任\n为什么火: 用真实医患对话切入，兼顾专业权威与母亲同理心，打破家长认知盲区\n改编角度: 针对Puchong总看不好湿疹/咳嗽的家长，用“为什么吃药总断不了根”切入，强调功能营养的长远治愈。", "my": "宝宝经常咳嗽、经常伤风，看了很多医生都还是不好吗？别担心，爸妈们先别着急！\n\n很多家长以为，孩子一生病吃几天药、打几针就会彻底好。\n\n其实很多时候，是因为没有从根本上调整好孩子的营养和生活习惯。\n\n第一点，我们要关注孩子的饮食营养。\n尝试提供多样化的食物，让孩子慢慢养成良好的饮食习惯，这才是保持免疫力的基础。\n\n第二点，要注意营造轻松的用餐环境。\n不强迫孩子进食，不施压，不贿赂，记住，耐心是关键！\n\n第三点，要重视过敏和气管敏感的日常管理。\n从生活习惯慢慢调整，帮助孩子建立长期的健康基础，减少经常生病的情况。\n\n以前很多家长带着孩子到处看医生，却总是反复咳嗽、皮肤湿疹一直痒，不知道该怎么办。\n现在通过科学的营养和生活方式指导，孩子慢慢恢复了健康，爸妈们也能放心很多。\n\n如果您的孩子也有皮肤湿疹或者气管敏感的困扰，欢迎拨打 03-8062 3925 联络我们，或者直接来 Bandar Puteri Puchong 的诊所找 Dr Chan 了解更多。\n记住，耐心是关键！", "tags": "paediatricdentist, kidsdentist, babyteeth, stainlesssteelcrown", "bait": false, "type": "Carousel", "likes": 1889, "comments": 20, "er": 7.07, "followers": 27000, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejJmoOkZ4S/", "video": false, "ratio": 0, "score": 7.22, "status": "未处理", "x": 2.0}, {"id": "DerCjROh2i0", "tracker": "Social Media Research 竞对", "competitor": "drwongyeeming", "caption": "🥚 Your child had an egg allergy. Can they really try egg again at just 1 year old?\n\nYes, it's possible! And you might be surprised that some children can tolerate baked egg even when they react to other forms of egg.\n\nOne thing I often remind parents: An egg allergy doesn't necessarily mean avoiding eggs for years.\n\nWith proper assessment, some children may be ready for a supervised baked egg challenge, followed by an egg ladder when appropriate.\n\nThe goal? To safely expand their diet rather than avoiding egg longer than necessary.\n\nEvery child is different, but age alone shouldn't stop us from exploring the possibilities!\n\n#EggAllergy #FoodAllergy #DrWongYeeMing", "transcript": "ingin memperkenalkan egg kembali ke anak anda dengan alerjik? Baiklah, anda boleh. Tetapi, ada keliatan. Sebelum kita lakukan itu, saya mahu mencari tiga perkara pertama. Pertama, apa yang berlaku pada reaksi alerjik yang tersebut? Berapa cepat berlaku dan berapa serius? Pertama, kita boleh memuatkan test penjara penjara alerjik termasuk Overmucoy untuk melihat apakah alerjiknya berjalan-jalan dan apakah anak anda akan bersedia untuk BAKA. Dan ketiga, jika dapat membuat percuma alerjik yang besar. Jika anak anda berlaku, kita boleh teruskan kelebihan dan egg keliatan kemudian memperkenalkan kek kek keliatan lain. Dan ini akan membantu anak-anak yang berlaku berlaku kek keliatan. Jadi, jika anak anda mempunyai alerjik, jangan berjaya dan berteruskan apakah ia boleh bermula. Bersedia untuk mereka mengesat dan menemukan alerjik yang dah siap.", "brk": "Hook类型: 痛点直击+反常识\n结构: 提出鸡蛋过敏能不能吃 → 解释烘焙蛋原理 → 给出科学评估与逐步测试建议\n为什么火: 打破家长“一朝过敏、终身禁忌”的认知，提供科学可行的解决方案\n改编角度: 针对Puchong总看不好湿疹敏感的孩子，科普如何通过专业评估安全解除食物禁忌", "my": "宝宝对鸡蛋过敏，一岁的时候真的还可以重新尝试吗？\n\n很多爸妈们以为，孩子一旦对鸡蛋过敏，就要避开好几年。\n\n其实不一定要完全避开，有些孩子对烘焙蛋的耐受性比较好。\n\n第一步，先评估孩子以前反应的严重程度和发作速度。\n\n我们可以通过正确的过敏测试，了解孩子目前的过敏情况。\n\n第二步，在安全监督下尝试烘焙蛋，再慢慢进阶到其他鸡蛋制品。\n\n第三步，逐步扩展孩子的饮食范围，而不是无限期地避开鸡蛋。\n\n湿疹宝宝经常痒，经常看很多医生都不好，最后才通过人家介绍来找我。\n\n以前爸妈们听到过敏就非常担心，什么都不敢给孩子尝试。\n\n现在用科学的评估方法，在安全的情况下慢慢让孩子接触。\n\n想要了解更多儿童过敏和营养的小知识，欢迎联络我们预约评估。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM", "tags": "EggAllergy, FoodAllergy, DrWongYeeMing", "bait": false, "type": "Video", "likes": 935, "comments": 2, "er": 4.61, "followers": 20309, "date": "2026-10-19", "url": "https://www.instagram.com/p/DerCjROh2i0/", "video": true, "ratio": 0, "score": 4.63, "status": "未处理", "x": 1.5}, {"id": "DewX2GFmT00", "tracker": "Social Media Research 竞对", "competitor": "drsingying_paedsdentist", "caption": "Doctor, is it because I’m not brushing my child’s teeth properly?” \n\nMummy, Daddy, it’s NOT your brushing \n\nThose black dots along the gumline are usually chromogenic black stain. Harmless mouth bacteria make a dark colour that sticks ON the tooth. It’s not decay, and kids who brush really well get it too.\n\nThe good news? \nKids with black stain tend to have FEWER cavities. But it’s not a free pass, they can still get them!\n\nWe can polish it off at the clinic 🦖\nIt often comes back, and a probiotic toothpaste (with fluoride!) may help slow it down. Just please don’t scrub harder at home \n\nIt’s the bacteria, not your parenting \n\nBorrell-Garcia 2025 · Qiao 2024 · Zheng 2023 · Feng 2024 · Bardellini 2020\n\n#paediatricdentist #kidsdentist #blackstain #babyteeth #childrenblackstain", "transcript": "", "brk": "Hook类型: 痛点直击+消除焦虑\n结构: 抛出家长常见自责提问 → 给出科学真相与安慰 → 给出诊所解决方案与日常建议\n为什么火: 精准击中父母对孩子牙齿黑斑的育儿焦虑，用科学证据解绑父母的负罪感。\n改编角度: 针对Puchong总看不好湿疹或鼻敏感却被其他医生怪责的家长，用“不是你的育儿问题”切入，科普功能营养与日常调理。", "my": "宝宝牙齿黑了一点，是不是平时刷牙没有刷干净？别担心，爸妈们先别着急！❤️很多时候，爸妈们以为只要每天用力刷牙，就能把宝宝牙齿上的黑点刷掉。其实不是的，那些牙龈边缘的黑点，通常是色素沉着。这是口腔里的细菌产生了深色物质，粘在牙齿表面，就算认真刷牙的宝宝也会有。尝试提供多样化的食物，营造轻松的用餐环境，不强迫孩子进食，让孩子慢慢养成良好的饮食习惯。平常在家里，千万不要用力去拼命刷。我们可以在平时注意保持口腔清洁，如果需要清理，可以带孩子来诊所找我们看看。宝宝总是挑食、吃饭需要哄？别担心，爸妈们先别着急！❤️平常很多爸妈看到黑点就担心是蛀牙，自己在家拼命用力帮孩子刷牙，结果把牙龈都刷红了。其实只要用对方法，配合日常的饮食和清洁习惯，慢慢就能有改善。欢迎带孩子来诊所看看，或者拨打 03-8062 3925 了解更多儿童健康与育儿知识。记住，耐心是关键！💕", "tags": "paediatricdentist, kidsdentist, blackstain, babyteeth, childrenblackstain", "bait": false, "type": "Carousel", "likes": 954, "comments": 9, "er": 3.57, "followers": 27000, "date": "2026-10-21", "url": "https://www.instagram.com/p/DewX2GFmT00/", "video": false, "ratio": 0, "score": 3.63, "status": "未处理", "x": 1.0}, {"id": "DfErloBhklV", "tracker": "Social Media Research 竞对", "competitor": "drwongyeeming", "caption": "🥚 Is egg yolk really safer than egg white for babies?\n\nNot necessarily! 👀\n\nWhile most immediate egg allergies involve egg white, studies from Japan have also reported egg yolk-triggered FPIES, causing repetitive vomiting 1–4 hours after eating.\n\n✅ No need to deliberately separate egg yolk and white. \n✅ Introduce small portions of well-cooked egg. \n✅ If tolerated, continue offering it 2–3 times weekly.\n\n💡 Egg yolk first doesn’t guarantee a safer introduction!\n\n🌐 For more paediatric allergy resources, visit drwongyeeming.com\n\n#EggAllergy #FPIES #BabyWeaning #FoodAllergy #drwongyeeming", "transcript": "8 yolk pertama kerana ia lebih aman daripada 8 white? Baiklah, tidak terlalu. Pada ibu bapa bercaya 8 white membuatkan alerjaya semasa 8 yolk lebih aman dan mereka berbual. Mereka membuatkan alerjaya yang lebih cepat oleh protins fang dalam 8 white. Tapi, anda tahu bahawa ada satu form alerjaya makanan yang dipanggil pahlawan? Sebelum pahlawan atau menangis, bayi dapat membangunkan perlukan yang berlaku 1-4 jam selepas makan. Dan, menarik, pelajaran dari Jepang telah berreportasi bahawa pahlawan yang berlaku daripada 8 yolk sendiri lebih jauh daripada 8 white. Jadi, 8 yolk tidak perlu alerjaya yang lebih aman. Dan, saya beritahu, tidak perlu berhubungan 8 yolk dan 8 white apabila memperkenalkan alerjaya. Mulai dengan kecil setiap pasangan yang benar-benar untuk alerjaya yang baik dan jika mempunyai terus berlaku 2-3 kali semasa setiap minggu. Ingat, 8 yolk pertama tidak menarik kejadian yang lebih aman.", "brk": "Hook类型: 破除迷思 / 反常识\n结构: 纠正育儿误区 → 解释科学原理 → 给出正确做法\n为什么火: 戳中新手爸妈辅食添加的焦虑，用冷知识打破传统观念\n改编角度: 针对大马家长常纠结的湿疹或辅食过敏迷思，由Dr Chan用循证医学纠正旧观念并给出RM350门诊外的日常解法。", "my": "宝宝开始吃辅食，很多爸妈觉得蛋黄比蛋白安全，先给蛋黄就好？\n别担心，爸妈们先别着急！\n其实，很多家长以为只喂蛋黄，就能完全避开宝宝食物过敏。\n大家以为蛋白里面的蛋白质更容易引起过敏，所以一定要把蛋黄和蛋白分开来。\n但实际上，不需要刻意把蛋黄和蛋白分开。\n不管是蛋黄还是蛋白，都有可能引起过敏反应。\n第一步，尝试提供煮熟的全蛋，从很小分量开始。\n每次只给一点点，观察宝宝吃了以后有没有不舒服。\n这样做的目的是让宝宝的免疫系统慢慢适应，建立良好的耐受能力。\n第二步，营造轻松的用餐环境，不强迫孩子进食。\n如果宝宝吃了没有出现过敏，接下来可以每周吃两到三次。\n通过这种慢慢接触的方式，让孩子建立健康的饮食习惯。\n第三步，如果宝宝皮肤湿疹经常发作，或者经常伤风咳嗽，别自己瞎折腾。\n很多家长带着孩子看了很多医生都不好，最后才通过朋友介绍找到我。\n以前爸妈们遇到这种情况特别焦虑，不知道该怎么给宝宝添加辅食。\n现在只要掌握正确的方法，循序渐进地添加，就能少走很多弯路。\n宝宝总是挑食、过敏、身体不舒服？欢迎带孩子来 Bandar Puteri Puchong 的诊所找我看看。\n可以直接拨打 03-8062 3925 预约时间，我们一起帮宝宝慢慢调理。\n记住，耐心是关键！", "tags": "EggAllergy, FPIES, BabyWeaning, FoodAllergy, drwongyeeming", "bait": false, "type": "Video", "likes": 720, "comments": 5, "er": 3.57, "followers": 20309, "date": "2026-10-29", "url": "https://www.instagram.com/p/DfErloBhklV/", "video": true, "ratio": 0, "score": 3.62, "status": "未处理", "x": 1.2}, {"id": "DfZsoggGfY0", "tracker": "Social Media Research 竞对", "competitor": "drsingying_paedsdentist", "caption": "“Dr, should I switch to hydroxyapatite toothpaste?” \n\nAfter my toothpaste post, so many of you asked about HA. So I went back to the research, including the studies where HA didn’t do so well. Swipe 👉\n\n✅ Where HA looks good\n\nIn young kids, HA did about as well as a 500 ppm fluoride paste over a year\nIn teens and adults, HA kept up with 1400–1450 ppm fluoride\nHA + fluoride in one tube: about 1 in 3 fewer deep cavities in baby teeth vs fluoride alone\n\n⚠️ Where HA falls short\n\nAgainst acid attacks, HA alone protected no better than a plain paste. Fluoride protected better\nOnce decay reaches the dentine, adding HA made no clear difference\nOnly 3 trials compare HA-only with fluoride, mostly run with the companies that make them. Fluoride has 96 trials and about 65,000 people behind it\n\nSo my take as a paediatric dentist (and a mum):\n🦖Fluoride first for most kids\n🦖Want HA? Choose a tube with fluoride + HA\n🦖Going fluoride-free? HA is better than a paste with neither, but tell your dentist so ", "transcript": "", "brk": "Hook类型: 权威医生专业答疑与打破认知痛点\n结构: 抛出热门提问 → 盘点优缺点数据对比 → 给出明确选购建议\n为什么火: 用科学实证直接打破网红成分迷思，给焦虑家长清晰的决策标准\n改编角度: 针对Puchong家长常问的湿疹/敏感药膏迷思，用科学对比帮家长避坑并引导来诊所", "my": "宝宝皮肤湿疹经常痒，看很多医生都看不好？别担心，爸妈们先别着急！❤️\n\n很多家长以为，孩子皮肤一出状况，就要天天擦类固醇，或者把家里所有沐浴露全部换掉，甚至去买几千块的昂贵进口保养品。\n\n其实往往不是这样的。\n\n皮肤敏感和反复咳嗽伤风，很多时候是因为身体的免疫平衡和日常营养需要更仔细的调整，盲目用药反而让爸妈更心疼。\n\n今天分享三个在诊所很常提醒家长、日常做得到的温和照顾方法。\n\n第一点，记录孩子的饮食和生活习惯。\n\n每天花一点时间记下来，孩子吃了什么、接触了什么环境才开始发作。\n\n这样能帮医生更快找到真正的过敏原，不用盲目试错。\n\n第二点，做好温和的日常保湿。\n\n选择成分简单、不刺激的保湿霜，在皮肤干爽时及时涂抹。\n\n这能帮宝宝修护受损的皮肤屏障，减少因为干燥发痒而抓伤的情况。\n\n第三点，注意室内环境的清洁。\n\n定期清理灰尘和保持空气流通，减少孩子接触尘螨和敏感源的机会。\n\n这些日常的小改变，慢慢就能帮孩子建立更健康的体质。\n\n回想以前，很多爸妈带着孩子看了很多医生都看不到效果，心里真的很焦急，不知道该怎么办。\n\n后来通过营养和生活方式的调整，配合温和的治疗，孩子的皮肤和呼吸道敏感慢慢稳定了下来，爸妈也安心多了。\n\n如果你的孩子也正受湿疹或敏感问题困扰，欢迎带孩子来诊所找我看看。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！💕", "tags": "", "bait": false, "type": "Carousel", "likes": 891, "comments": 8, "er": 3.33, "followers": 27000, "date": "2026-11-06", "url": "https://www.instagram.com/p/DfZsoggGfY0/", "video": false, "ratio": 0, "score": 3.39, "status": "未处理", "x": 0.9}, {"id": "Dfwf5I8BVZs", "tracker": "Social Media Research 竞对", "competitor": "drwongyeeming", "caption": "🔴 Red cheek after eating? It might NOT be a food allergy!\n\nIf your child's cheek turns red whenever they eat, especially on the same side of the face, it could be Frey syndrome!\n\nThis happens when nerves regenerate abnormally, sometimes following birth trauma such as forceps delivery.\n\nThe good news? It's generally harmless and usually doesn't require food avoidance or treatment!\n\n💡 Not every reaction after eating is a food allergy!\n\n🌐 https://drwongyeeming.com\n\n#DrWongYeeMing #FreySyndrome #FoodAllergy #PaediatricAllergy #ChildHealth", "transcript": "Bagaimana perangkauan anak kamu bergerak setiap kali mereka makan? Adakah itu alerjaya makanan? Bagaimana jika saya beritahu anda bahawa masalah tidak selalu makanan tapi nerf? Seorang wanita 4 tahun di Jepang memperkenalkan kerajaan yang terhadap kerajaan ketika dia makan. Kekak, kawai, kerajaan, kompletif makanan yang berbeda. Tetapi secara selalu kerajaan berjaya pada kerajaan yang sama. Dan ini adalah tujuan. Dia terdapat berguna menggunakan kerajaan. Dan di masa berlaku, nerf fasil mungkin dilengkapi, menyebabkan kegagalan nerf yang tidak normal. Jadi, apabila dia makan, nerf menyebabkan kegagalan nerf. Dan kondisi ini adalah kerajaan kerajaan. Dia takut dan anak-anak selalu tak perlukan perhatian atau perangkat makanan. Jadi ingat, masalah yang berlaku setelah makan adalah alerjaya makanan. Kadang-kadang, kawai tidak tahu apa anak-anak itu, tetapi di mana kegagalan menarik.", "brk": "Hook类型: 痛点直击+反常识\n结构: 抛出常见现象(吃东西脸红) → 否定误区(不是食物敏感) → 揭示冷门真相(Frey综合征与神经恢复有关) → 给出安抚建议(通常无害无需戒口)\n为什么火: 利用家长的焦虑盲区(以为是食物过敏)，用少见的专业医学冷知识打破认知，提供“虚惊一场”的心理卸压。\n改编角度: 针对Puchong总被湿疹和伤风咳嗽折腾却看不好病的家长，拍一条“孩子皮肤反复红痒未必是食物敏感，警惕气管敏感背后的生活习惯误区”进行降维科普。", "my": "宝宝每次吃东西的时候，脸颊总是一侧红红的，爸妈们是不是以为是食物敏感？\n\n很多家长看到这种情况，都会赶紧带孩子去避开各种食物，以为是过敏引起的。\n\n其实不一定是因为食物过敏，有可能是因为神经的问题。\n\n有些孩子在出生的时候，可能经历过一些生产过程中的压迫，导致神经在恢复的时候出现异常。\n\n这样当孩子吃东西的时候，唾液腺受到刺激，周围的神经就会让脸颊的皮肤发红。\n\n这种情况其实不用太担心，通常对健康没有影响，也不需要特别去避开某些食物。\n\n宝宝每次吃东西脸红，爸妈们先别着急，可以先观察是不是固定在同一侧。\n\n如果每次都在同一侧，可以带孩子来找我看看，做个详细的检查来确认情况。\n\n皮肤湿疹，经常伤风，经常咳嗽，气管敏感问题，看到很多医生都不好，然后通过人家介绍过来找我。\n\n以前爸妈们看到孩子吃东西脸红，就会盲目带去换各种奶粉或者戒口。\n\n了解清楚之后，用科学的方法来判断，就不会白白让孩子受委屈。\n\n爸妈们如果还有其他关于孩子过敏或者敏感的疑问，欢迎拨打 03-8062 3925 来诊所向我咨询。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM", "tags": "DrWongYeeMing, FreySyndrome, FoodAllergy, PaediatricAllergy, ChildHealth", "bait": false, "type": "Video", "likes": 635, "comments": 0, "er": 3.13, "followers": 20309, "date": "2026-11-15", "url": "https://www.instagram.com/p/Dfwf5I8BVZs/", "video": true, "ratio": 0, "score": 3.13, "status": "未处理", "x": 1.0}, {"id": "Dge3wSzPaGW", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "For the longest time, I thought I would just stay where I was. Continue doing what I knew best, with the people and routines I had grown familiar with.\n\nBut sometimes, life takes us somewhere we never really planned.\n\nBila fikir balik, banyak benda yang saya belajar sepanjang perjalanan ini. Not just about being a doctor, but also about people, resilience, kindness and knowing when it's time to challenge yourself.\n\nI guess that's what growth is all about. Kadang-kadang kita kena berani keluar daripada tempat yang kita dah selesa, walaupun kita sendiri tak tahu apa yang menanti di hadapan.\n\nOf course, leaving comes with mixed feelings. Sedih untuk tinggalkan orang-orang yang dah menjadi sebahagian daripada kehidupan kita, but at the same time, I'm looking forward to what comes next.\n\nTo everyone who has been part of this journey, thank you for making this chapter meaningful. I may be moving to a different place, but the memories and lessons will always stay with me.\n\nHere's to a new cha", "transcript": "Boleh boleh, come. Saya tengah kemas ni. Tak pergi mana? Oh, saya tak dekat sini dah. Actually dah 3 tahun setengah saya dekat Pak Siti. Banyak benda yang kita dah lalui sama-sama. Kalau nak cerita semua, memang tak cukup masa. Bila saya mula kerja private, banyak benda yang berbeza. Dekat sini, you kena handle banyak benda sendiri. You kena follow patient daripada masuk what, sampeilah discharge. Ada masa rasa susah juga. But I learnt a lot. I think being in Pak Siti ni, I grew up more. I matured more. Not just as a doctor, tapi as a person juga. Tapi sebenarnya, kita tak gross orang-orang. Ada masa, I kerja sampai tengah malam, belum makan, belum balik rumah. Dan nurses akan tanya, doktor okay ke? Kadang-kadang, dia orang ajak makan dekat pantry. Benda-benda kecil macam ni lah yang make your day. Even masa I tengah down, dia orang ada. Masa I okay, masa I kuat, masa I tengah fragile pun, dia orang ada. I tak jadi doktor Nisa tanpa dia orang jugak lah. And of course, sepanjang bekerja di sini, banyak juga pengalaman dengan patients. One thing yang selalu buat saya terharu, bila parents cakap, thank you. Sebab buat saya rasa lebih tenang. I think being a doctor, your first job is to relieve some part of the suffering. And that's something yang saya akan terus bawa. Mestilah ada rasa sedih nak tinggalkan tempat ni. Tapi banyak pengalaman dan kenangan yang saya akan bawa bersama. Insya Allah, di Zembeni, saya akan berada di KPJ Damansara Specialist Hospital.", "brk": "Hook类型: 身份共鸣\n结构: 离职告别 → 回顾心路历程 → 感谢团队与病人 → 预告新去处\n为什么火: 真情流露引发情感共鸣,医护人员的温情故事极具代入感\n改编角度: 结合Dr Chan在Puchong扎根20年,讲讲如何把复杂医学知识转化并陪伴孩子成长的初心", "my": "宝宝皮肤湿疹经常痒，看很多医生都不好，爸妈们先别着急。\n\n很多爸妈以为，照顾过敏生病的宝宝，一定要用很贵的进口药，或者每天花好几个小时清理家里。\n\n其实不是这样的，真正重要的是找出引起过敏的源头。\n\n我们要尝试提供多样化的食物，营造轻松的用餐环境，不强迫孩子进食。\n\n第二点，注意日常皮肤的保湿，选择温和的洗护用品，减少刺激。\n\n第三点，记录孩子每天接触的东西和饮食，慢慢找出容易引发敏感的诱因。\n\n宝宝皮肤湿疹经常伤风，很多爸妈带去看了很多医生都不好，心里真的很着急。\n\n以前爸妈们总是到处打听偏方，或者盲目换不同的医生，最后自己很累，宝宝也没有真正好起来。\n\n现在通过科学的营养和生活方式指导，慢慢帮宝宝调理体质，孩子生病的次数变少了，皮肤也慢慢恢复健康。\n\n如果您的宝宝也经常咳嗽伤风或者有皮肤湿疹的问题，欢迎带孩子来 Dr Chan Child Specialist Clinic 找我们看诊。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！", "tags": "", "bait": false, "type": "Video", "likes": 521, "comments": 37, "er": 2.11, "followers": 26413, "date": "2026-12-03", "url": "https://www.instagram.com/p/Dge3wSzPaGW/", "video": true, "ratio": 0, "score": 2.39, "status": "未处理", "x": 4.3}, {"id": "DgFFjxmRjW_", "tracker": "Social Media Research 竞对", "competitor": "drsingying_paedsdentist", "caption": "Just another day of getting outsmarted by tiny patients\n\nThey negotiate like lawyers, find 47 reasons why they need the toilet right now, and somehow always know the exact moment we pick up the mirror. No two days in paeds dentistry are ever the same! Through the tears, the giggles, the “one more sticker please” and the surprise plot twists, we’re right there with them, staying patient, playful and ready for whatever comes next. At the end of the day, watching a nervous little one walk out proud and brave makes every moment worth it \n\n#paediatricdentist #kidsdentist #dentistlife #paedsdentistry #happyteeth", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 吐槽日常困难 → 展现专业应对 → 结局温馨治愈\n为什么火: 用幽默戳中同行共鸣与家长好奇，反差感强且充满人情味。\n改编角度: 吐槽Puchong诊所里湿疹/咳嗽小孩的可爱“谈判”日常，展现Dr Chan的耐心与专业。", "my": "宝宝总是咳嗽，经常生病，看很多医生都不好？别担心，爸妈们先别着急！❤️\n\n很多爸妈以为，孩子经常生病就是抵抗力不好，一定要吃很多昂贵的保健品，或者频繁换不同的药才能解决。\n\n其实不是这样的，很多时候是因为过敏或者呼吸道敏感没有找到真正的原因。\n\n面对反复咳嗽和皮肤湿疹，我们可以从三个日常细节开始调整。\n\n第一，先记录孩子每次发作的时间和环境。这帮医生更快找到过敏原，为什么有用呢因为能减少接触刺激源，花多少钱都不用花，做完能让孩子少受几次痒的折磨。\n\n第二，注意保持家里空气流通和温湿度。这帮减少气管敏感，为什么有用呢因为能降低呼吸道刺激，花多少钱都不用花，做完能让宝宝晚上睡得安稳一些。\n\n第三，在饮食上提供多样化的营养。这帮建立良好的免疫基础，为什么有用呢因为营养是身体恢复的关键，花多少钱都不用花，让孩子慢慢养成健康的饮食习惯。\n\n以前很多爸妈带着孩子到处看医生，药吃了很多，皮肤湿疹和气管敏感还是反反复复，卡在不知道问题到底出在哪里。\n\n来到诊所通过科学的评估和生活方式指导后，慢慢找到过敏的源头，孩子生病的次数也变少了。\n\n如果爸妈们也遇到同样的问题，欢迎带孩子来 Bandar Puteri Puchong 的 Dr Chan Child Specialist Clinic 看看，让医生帮你一起找出原因。\n\n记住，耐心是关键！💕", "tags": "paediatricdentist, kidsdentist, dentistlife, paedsdentistry, happyteeth", "bait": false, "type": "Video", "likes": 426, "comments": 32, "er": 1.7, "followers": 27000, "date": "2026-11-23", "url": "https://www.instagram.com/p/DgFFjxmRjW_/", "video": true, "ratio": 0, "score": 1.93, "status": "未处理", "x": 0.5}, {"id": "DfYWRENBve0", "tracker": "Social Media Research 竞对", "competitor": "drwongyeeming", "caption": "💊 Do antihistamines really help with a runny nose during a viral infection?\n\nThe answer isn't a simple YES or NO.\n\nAntihistamines may provide some symptom relief, but their effectiveness varies depending on the underlying mechanism and stage of infection.\n\nAnd when symptoms improve after a few days, is it the medication working or simply natural recovery? 🤔\n\nThe key is clinical nuance. Antihistamines aren't necessarily useless, but neither are they always necessary.\n\nSometimes it's the medicine. Sometimes it's simply time.\n\n#Antihistamines #RunnyNose #CommonCold #Paediatrics #DrWongYeeMing", "transcript": "Adakah anda pernah nampak bahawa jika anda ambil antistimid pada hari satu yang tidak berlaku? Tak ada apa-apa yang berlaku? Tetapi beberapa hari nanti, jika anda ambil lagi, bagaimanapun, rani anda akan terlihat lebih baik. Kenapa? Well, kerana sebab awal dalam infeksi, suatu simpati anda terbentuk oleh virus dan respons imin anda, dan bukan istimidnya. Tetapi, semasa infeksi berlaku, infeksi berubah dan pada beberapa orang, istimidnya akan mulai menggantikan lebih banyak ke sebuah simpati nasil. Tetapi lagi, ada lagi explikasi yang mungkin, kerana pada hari 4 atau 5, anda mungkin akan mendapat lebih baik dengan masa. Antistimid tidak menggantikan flu atau membuatnya pergi lebih cepat. Mereka mungkin simpanan dengan beberapa simpati apabila istimidnya dipindah. Dan kadang-kadang, ia adalah masa untuk melakukan kebiasaan. Seperti yang berkata, masa berkulit.", "brk": "Hook类型: 痛点直击与认知反差\n结构: 提出感冒吃药无效的现象 → 解释免疫与病毒的机制 → 得出是药物还是自然恢复的结论\n为什么火: 挑战了家长对感冒药的盲目信任，用专业且克制的态度解答了常见育儿误区\n改编角度: 针对Puchong总看不好湿疹/鼻敏感的家长，拆解为什么盲目吃抗过敏药没用，引导来诊所做根源评估", "my": "宝宝经常伤风流鼻水，吃抗敏感药到底有没有用？\n\n很多爸妈以为，只要孩子一流鼻水，马上吃药就能马上好。\n\n其实，事情并不是这样的。\n\n孩子流鼻水，很多时候是身体的免疫反应正在对抗病毒。\n\n药不是万能的，有时候只是时间到了，自然就会好。\n\n今天跟爸妈们分享三个照顾伤风宝宝的方法。\n\n第一，观察孩子的精神状态。\n\n如果宝宝虽然流鼻水，但是胃口正常、玩耍也有精神，爸妈们先别着急。\n\n第二，保持室内空气流通。\n\n尝试提供舒适的环境，不需要急着用各种药物。\n\n第三，给孩子补充足够水分。\n\n让孩子多喝水，帮助身体慢慢恢复，建立良好的生活习惯。\n\n很多来看诊的爸妈都说，以前孩子一咳嗽流鼻水就慌张，换了很多医生。\n\n现在懂得观察情况，孩子生病时也比较安心了。\n\n如果您对孩子的健康状况有疑问，欢迎拨打 03-8062 3925 联络我们。\n\n记住，耐心是关键。", "tags": "Antihistamines, RunnyNose, CommonCold, Paediatrics, DrWongYeeMing", "bait": false, "type": "Video", "likes": 356, "comments": 0, "er": 1.75, "followers": 20309, "date": "2026-11-06", "url": "https://www.instagram.com/p/DfYWRENBve0/", "video": true, "ratio": 0, "score": 1.75, "status": "未处理", "x": 0.6}, {"id": "DgYvIhOBYxo", "tracker": "Social Media Research 竞对", "competitor": "drwongyeeming", "caption": "🔴 Can you actually be allergic to the colour RED?\n\nDid you know that some red food colourings are derived from insects and can trigger anaphylaxis?\n\nCochineal (carmine/E120) is a rare but potentially serious allergen found in foods, cosmetics and medications.\n\nA fascinating case from Japan reminds us that natural does not always mean allergy-free!\n\n🌐 Learn more: https://drwongyeeming.com\n\nDisclaimer: For educational purposes only.\n\n#FoodAllergy #Cochineal #Anaphylaxis #AllergyAwareness #DrWongYeeMing", "transcript": "Boleh awak sebenarnya menjadi alerjik untuk kuali rata? Rata suit, rata minyak dan rata lipis. Tapi FYI, beberapa ini dapat rata rata dari seorang penjara. Ya, percina. Kuali rata rata biasa menggunakan makanan, kosmatik dan bahkan jenis. Sekarang, wanita di Jepang memutuskan pembentangan nama selepas makan kacau dengan pakaian rata dan herat yang menarik. Dia pernah mengalami alis suara suara selama menggunakan kawasan pakaian. Dan apa yang mereka ada di komentar? Ya, percina. Perniagaan penjara berlaku menjadi kecewa dengan kosmatiknya. Sekarang, apa yang rata rata ada dikoskinan. Tapi ingat, bahkan alis suara selama dapat menyebabkan reaksi alerjik serius. Siapa yang tahu sebuah alis suara yang kecil dapat menyebabkan banyak masalah?", "brk": "Hook类型: 反常识\n结构: 抛出冷门过敏现象 → 解释原因与案例 → 警示天然不等于安全\n为什么火: 用红色素提取自昆虫的猎奇冷知识打破常识，激发好奇心与分享欲\n改编角度: 结合Dr Chan的湿疹与敏感专长，拍“马来西亚常见但家长不知的隐形致敏源”，吸引看不好湿疹的家长", "my": "宝宝经常皮肤湿疹，擦了各种药膏还是反复发痒？别担心，爸妈们先别着急！\n\n很多家长以为，只要避开家里常见的灰尘和海鲜，宝宝的湿疹就会好起来。\n\n其实不是，有时候问题往往出在每天吃进嘴里的食物颜色里面。\n\n第一种方法，留意食物里面含有的天然色素。有些红色食物里面使用的胭脂红，可能对敏感体质的孩子造成影响。爸妈们在买零食的时候，可以先看一眼包装背后的成分表。每次给孩子尝试新食物时，先准备一小口观察看看。如果孩子没有出现皮肤发红或瘙痒，再慢慢增加分量。\n\n第二种方法，注意日常用品和药膏里面的成分。很多家长觉得天然的东西一定安全，其实某些化妆品或外用软膏里面的特定成分，也会引起部分孩子的过敏反应。爸妈们在给孩子挑选手部润肤霜或者沐浴露时，尽量选择成分温和、没有添加多余色素的产品。平时多留意孩子的皮肤反应，发现不对劲就先暂停使用。\n\n第三种方法，营造轻松温和的饮食和生活环境。不要强迫孩子吃所有东西，也不要因为皮肤痒就乱擦没有听过的药膏。尝试提供多样化的简单食物，保持室内空气流通。让孩子慢慢适应，建立良好的生活和饮食习惯。\n\n很多来看诊的爸妈都说，孩子皮肤湿疹经常痒，看了很多医生都不好，最后通过介绍才来到这里。\n\n以前爸妈们总是担心不知道该避开什么，每天都在猜测到底是什么引起过敏。\n\n现在懂得从日常饮食和皮肤护理的小细节开始调整，照顾孩子时也更有耐心。\n\n如果爸妈们想了解更多关于宝宝皮肤和营养的小知识，欢迎带孩子来 Bandar Puteri Puchong 的诊所找我们聊聊。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！", "tags": "FoodAllergy, Cochineal, Anaphylaxis, AllergyAwareness, DrWongYeeMing", "bait": false, "type": "Video", "likes": 341, "comments": 1, "er": 1.68, "followers": 20309, "date": "2026-12-01", "url": "https://www.instagram.com/p/DgYvIhOBYxo/", "video": true, "ratio": 0, "score": 1.69, "status": "未处理", "x": 0.5}, {"id": "DfxGn61vDig", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Okay confession. I’ve been telling parents for YEARS to jaga diri dulu, take a break, it’s okay to keluar without the kids. And me? Langsung tak buat. Lol. Doctor tak ikut nasihat sendiri, classic.\n\nSo last Friday friends dragged me (okay I didn’t need much dragging 😅) to Puteri Gunung Ledang The Musical. First time ever. Live. \n\nAnd can I just say?? From the moment we walked in I was already that makcik recording EVERYTHING. The booth, the lobby, the red carpet, the seat, the ceiling. Everything. My camera roll is now 80% PGL and I have zero regrets.\n\nThen the lights went down and for three hours, tak ada siapa panggil saya mama. Tak ada siapa panggil saya doktor. Just me, sitting there, goosebumps from start to end. When the curtain came up at the end I genuinely teared up a bit. Don’t judge 🥹\n\nI can’t show you what happened inside. You really have to watch it yourself. It’s sold out this season (I know, I know, I should’ve posted earlier) but please, catch it next season. Bawa pasan", "transcript": "For 3 hours, tak ada siapa panggil saya Mama. Saya selalu pesan ke parents. Jaga diri awak dulu. Habi, kawan-kawan, dan musikal puteri gunung ledang. Ya, saya makcik yang rekod semua benda itu. Okey, sempat posing dulu. Priorities. Lampu padam. Yang dalam tu, you have to watch it yourself. Dah sold out, but maybe try next season. Saya keluar dengan goosebumps. Parents, you're allowed to have a night like this. Preskripsi saya, satu musikal, 3 jam tanpa anak. Ulam bila perlu.", "brk": "Hook类型: 身份共鸣与反常识医生自白\n结构: 医生自白盲点 → 真实放风体验 → 呼吁家长放手\n为什么火: 用医生不听自己劝告的反差感，直击全职父母渴望短暂解脱的隐秘痛点。\n改编角度: 借Dr Chan身份分享“医生妈妈/爸爸偶尔也要放下诊所和孩子”的喘息哲学，引出预防胜于治疗需从照顾好父母身心开始。", "my": "宝宝经常生病、夜里总是咳嗽，爸妈们先别着急！❤️\n\n很多爸妈以为，照顾孩子就要时刻守在身边，连自己的作息和身体都不管。\n\n其实不是，爸妈们自己先照顾好自己，才是长久之计。\n\n尝试花一点时间给自己放个假，调整一下心情，让生活有一点喘息的空间。\n\n尝试保证每天有足够的休息时间，不要把压力全部压在自己身上，适时让家人帮忙分担照顾孩子的责任。\n\n尝试关注自己的健康状况，当自己状态稳定、心情放松的时候，照顾孩子也会更有耐心。\n\n尝试把日常的琐事稍微放一放，给自己安排一个没有孩子的夜晚，去看一场音乐剧或者做自己喜欢的事情。\n\n皮肤湿疹，经常伤风，经常咳嗽，气管敏感问题，看到很多医生都不好，然后通过人家介绍过来找我。\n\n以前爸妈总是把所有的心思都放在孩子身上，自己累垮了也不知道，生病了也硬撑着。\n\n用了科学的方法调整之后，不仅孩子的情况慢慢改善，爸妈自己也有了休息的空间，全家人的生活变得更轻松。\n\n如果有任何关于孩子健康或者发育的疑问，欢迎拨打 03-8062 3925 联络我们，或者直接带孩子来 Dr Chan Child Specialist Clinic 找我。\n\n记住，耐心是关键！💕", "tags": "", "bait": false, "type": "Video", "likes": 311, "comments": 15, "er": 1.23, "followers": 26413, "date": "2026-11-15", "url": "https://www.instagram.com/p/DfxGn61vDig/", "video": true, "ratio": 0, "score": 1.35, "status": "未处理", "x": 2.4}, {"id": "DejPpklPuSc", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Kenapa saya pilih untuk jadi doktor? 💜\n\nBaru-baru ni, 4 orang pelajar dari SM Sains Segamat datang jauh-jauh untuk bertanya tentang perjalanan saya menjadi seorang doktor.\n\nSalah satu soalan mereka buat saya teringat kembali zaman kecil.\n\nSaya pernah kehilangan seorang adik perempuan ketika usianya baru setahun lebih. Waktu itu, saya selalu melihat doktor dan pasukan hospital merawat adik saya di Hospital Kuala Lumpur (HKL).\n\nPengalaman itulah antara sebab saya mula bercita-cita untuk menjadi doktor.\n\nHari ini, selepas bertahun-tahun dalam bidang pediatrik, saya semakin faham bahawa menjadi doktor bukan sekadar tentang gelaran.\n\nIa tentang amanah, empati dan tanggungjawab menjaga nyawa serta kesihatan orang lain.\n\nTerima kasih adik-adik dari SM Sains Segamat kerana sudi datang berjumpa saya. Semoga dipermudahkan perjalanan kalian untuk mencapai cita-cita. 💜\n\nUntuk ibu ayah, kalau anak bercita-cita nak jadi doktor, galakkan mereka bertanya, belajar dan memahami apa sebenarnya tugas seor", "transcript": "Pelajar datang jauh dari segamat untuk tanya saya satu soalan. Macam mana untuk kemula-mula nak jadi doktor kakak? Saya ada seorang adik perempuan yang dah meninggal dunia masa dia berumur setahun lebih. Adik saya selalu kerak kali pulang adik ke hospital di HKL bila adik-adik masuk ICU dan kita pergi ke HKL. Saya dekat dulu, saya dah nampak dah macam doktor ni perjalanan dia macam orang pandang tinggi kan. So okay, I'm going to become a doctor macam itulah. Kalau anak awak minat nak jadi doktor, galakkan dia tanya soalan dan tengok sendiri kerja doktor. Sebab bidang ni bukan sekadar tentang taita, ia tentang menjaga anak orang lain dengan penuh tangan jawab. Terima kasih adik-adik dari segamat. Semoga dipermudahkan perjalanan awak semua.", "brk": "Hook类型: 身份共鸣与情感故事\n结构: 学生远道提问 → 回忆童年痛失亲人经历 → 升华医生使命与寄语家长\n为什么火: 用真实且带遗憾的个人童年故事切入，极大拉近医患距离并引发情感共鸣\n改编角度: Dr Chan可分享当年为什么选择当儿科医生的初心，结合20年Puchong执业感悟，呼吁家长重视预防医学", "my": "宝宝总是经常咳嗽伤风、皮肤湿疹问题，看很多医生都不好？别担心，爸妈们先别着急！❤️\n\n很多家长以为，孩子反复生病只能靠吃药或者不断换医生才能解决。\n\n其实不是，很多时候是因为没有找到根本原因，比如忽略了日常营养和生活方式的调整。\n\n第一，尝试提供多样化的食物，不用强迫孩子进食。尝试提供多样化的食物是为了让营养更全面，建立良好的免疫基础。这样做能让孩子慢慢养成良好的饮食习惯，不用每次吃饭都弄得像打仗一样。\n\n第二，营造轻松的用餐环境，不施压、不贿赂、不强迫。营造轻松的用餐环境是为了减少孩子的进食压力，避免对食物产生抗拒。每次吃饭都开开心心的，孩子自然愿意多吃几口营养的食物。\n\n第三，关注日常的过敏源和生活习惯。关注过敏源是为了减少湿疹和气管敏感的诱发因素，从生活细节开始改善。只要每天做出一点点改变，孩子的体质就会慢慢变好。\n\n以前很多家长遇到孩子皮肤湿疹或者经常伤风咳嗽，总是到处问、到处试，心里很焦虑。\n\n现在只要用科学的方法调整饮食和生活习惯，配合正确的医疗评估，就能帮孩子慢慢找回健康的体质。\n\n如果爸妈们想了解更多关于儿童营养和育儿的知识，或者想带孩子来做个详细的检查，可以打电话到诊所预约。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！💕", "tags": "DrNisaKhalil, SMSainsSegamat, PakarKanakKanak, PediatricianMalaysia, CitaCitaJadiDoktor", "bait": false, "type": "Video", "likes": 267, "comments": 1, "er": 1.01, "followers": 26413, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejPpklPuSc/", "video": true, "ratio": 0, "score": 1.02, "status": "未处理", "x": 1.8}, {"id": "De37fdbPbIw", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Cooking but in different styles ✨", "transcript": "", "brk": "", "my": "", "tags": "", "bait": false, "type": "Video", "likes": 171, "comments": 17, "er": 0.71, "followers": 26413, "date": "2026-10-24", "url": "https://www.instagram.com/p/De37fdbPbIw/", "video": true, "ratio": 0, "score": 0.84, "status": "未处理", "x": 1.5}, {"id": "DfHe1PVmLU8", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "“Dulu mak jaga kamu macam ni, besar elok je.”\n \nPernah dengar ayat ni bila atuk nenek tolong jaga cucu? 😅\n\nSebagai doktor kanak-kanak, saya selalu nampak parents serba salah. Nak ikut nasihat keselamatan bayi yang terkini, tapi dalam masa sama tak nak kecilkan hati mak ayah sendiri.\n\nSebenarnya, ada beberapa perkara tentang penjagaan bayi yang dah berubah mengikut perkembangan ilmu perubatan.\n\n💜 1. Bayi tidur meniarap atau terlentang?\n\nBayi perlu tidur terlentang setiap kali tidur untuk mengurangkan risiko SIDS (kematian mengejut bayi semasa tidur). Pastikan tilam rata, padat dan tiada bantal atau patung dalam katil bayi.\n\n💜 2. Boleh ke bagi madu pada bayi bawah 1 tahun?\n\nTak boleh, walaupun sedikit. Madu boleh mengandungi spora bakteria yang menyebabkan infant botulism. Madu yang dimasak pun tak sesuai untuk bayi bawah setahun.\n\n💜 3. Baby walker bantu anak cepat berjalan?\n\nTak. Baby walker tak membantu bayi belajar berjalan lebih awal, malah meningkatkan risiko kemalangan. Aktiviti be", "transcript": "", "brk": "Hook类型: 身份共鸣与代际冲突痛点直击\n结构: 长辈旧观念VS现代育儿 → 点出新手父母的左右为难 → 盘点4个必须更新的医学常识\n为什么火: 戳中马来西亚年轻父母夹在长辈传统育儿法与现代医学安全之间的真实无奈与焦虑。\n改编角度: 结合大马长辈常说的话，由Dr Chan用循证医学解析湿疹或咳嗽护理中，老一辈观念与科学的冲突。", "my": "", "tags": "DrNisaKhalil, DoktorKanakKanak, PenjagaanBayi, KeselamatanBayi, PerkembanganAnak", "bait": false, "type": "Carousel", "likes": 160, "comments": 0, "er": 0.61, "followers": 26413, "date": "2026-10-30", "url": "https://www.instagram.com/p/DfHe1PVmLU8/", "video": false, "ratio": 0, "score": 0.61, "status": "未处理", "x": 1.1}, {"id": "Dgj6bG3jo63", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "\"Doctor, I've stopped speaking English to him. I'm scared he'll get confused.\"\n\nI hear this quite often in clinic. And I understand where it comes from. Bila anak lambat bercakap, we start looking for a reason, and the second language becomes the easiest one to blame.\n\nBut a baby's brain is built to learn two languages at the same time. He isn't confused. He's simply keeping two \"dictionaries\".\n\nWhen he says \"Nak water\", that's not a mistake. He's using the words he already knows. That's a clever child finding his way.\n\nAnd when you count his words, count both languages. \"Susu\", \"ball\", \"kucing\", \"car\". Semua tu dikira.\n\nSo please, keep talking to him in the language you're most comfortable with. The warmth matters more than getting it \"right\".\n\nWhat I do want mama to watch for: if he's slow in both languages, that's not because of bilingualism. Bring him to see a doctor.\n\nChildren don't talk late because they hear too many languages. They talk late when not enough people are talking t", "transcript": "", "brk": "Hook类型: 痛点直击+打破认知误区\n结构: 诊所真实对话引入 → 辟谣双语导致迟缓 → 给出科学判断标准与行动建议\n为什么火: 直击大马多元语言环境家长的焦虑，用温情且科学的观点解除内疚。\n改编角度: Dr Chan可拍视频讲解“孩子迟说话别怪双语，两边词汇加起来算，教家长如何分辨真正发育迟缓”。", "my": "宝宝总是挑食、吃饭需要哄？别担心，爸妈们先别着急！❤️\n\n很多爸妈以为，只要买最贵的营养品，或者把菜切成各种花样，孩子就会乖乖吃饭。\n\n其实不是，挑食很多时候是因为压力太大。\n\n第一，不施压。尝试提供多样化的食物，营造轻松的用餐环境，不强迫孩子进食，让孩子慢慢养成良好的饮食习惯。\n\n第二，不贿赂。不要用甜食作为吃完饭的奖励，这样反而会让孩子对正餐产生抗拒，保持自然的吃饭节奏最重要。\n\n第三，不强迫。每餐准备适量份量就好，如果孩子吃饱了就让他离开餐桌，建立健康的饮食边界。\n\n以前很多爸妈为了让孩子吃饭，天天在后面追着喂，搞得全家人都很累。\n\n用对方法以后，全家人一起轻松吃饭，孩子也慢慢接受不同的食物。\n\n宝宝如果经常伤风、咳嗽、皮肤湿疹，看了很多医生都不好，爸妈们可以带孩子来找我看看。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！💕", "tags": "bilingualkids, speechdelay, childdevelopment, parentingmalaysia, drnisakhalil", "bait": false, "type": "Carousel", "likes": 128, "comments": 7, "er": 0.51, "followers": 26413, "date": "2026-12-05", "url": "https://www.instagram.com/p/Dgj6bG3jo63/", "video": false, "ratio": 0, "score": 0.56, "status": "未处理", "x": 1.0}, {"id": "DeY4nA6Pv0V", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "“Jangan pasang kipas malam2. Nanti anak demam.”\n\nMesti pernah dengar kan? 😅\n\n*Boleh ke tidur dengan kipas menyebabkan anak demam?*\nTak. Angin kipas sendiri tak menyebabkan jangkitan virus atau bakteria, antara punca paling biasa demam kanak-kanak.\n\nTapi kenapa anak menggigil walaupun badan panas?\n\nBila demam bermula, otak boleh naikkan sasaran suhu badan. Anak pun rasa sejuk dan menggigil walaupun suhu badannya sedang naik. Sebab tu nampak macam kipas yang buat dia demam.\n\nKalau anak sihat dan selesa, boleh je guna kipas. Pastikan bilik tak terlalu panas atau terlalu sejuk.\n\nKalau anak dah demam:\n• Jangan halakan kipas kuat terus pada anak, especially kalau dia menggigil.\n• Pastikan cukup minum atau susu.\n• Perhatikan pernafasan, kencing dan respons anak, bukan nombor pada thermometer sahaja.\n\n⚠️ Bayi bawah 3 bulan dengan suhu 38°C atau lebih perlu pemeriksaan segera. Bayi 3–6 bulan dengan suhu 39°C atau lebih juga perlu dinilai segera.\n\nJika anak susah bernafas atau susah dikejutkan, ", "transcript": "Jangan pasang kipas kuat sangat malam-malam. Nanti anak demam. Mesti pernah dengar kan? Tapi boleh ke kipas sebenarnya kasa-pibar? Hai semua, saya Dr. Nissa Khalil. Let's check this together. Jawapan pendek tak pas tak bagi anak barat infeksi atau bakteran infeksi. Dan infeksi memang antara sebab paling common anak dapat demam. Tapi saya faham kenapa orang connect the two. Anak tidurkan kipas rasa sejuk. Dan tengah malam dia mula menggigir. Cek tempel cek. Eh demam! So nampak macam kipas tu yang buat dia demam. But actually sometimes the fever causes the chills. Bila badan di teg infeksi, botak naikkan tempercah set point. Sebab tu anak boleh rasa cool dan menggigir. Walaupun tempercah badan tengah naik. So kalau anak sihat dan comfortable, tak perlu tutup kipas semata-mata sebab takut dia demam. Just make sure bilik comfortable. Tak terlalu panas, tak terlalu secukup. Kalau anak dah demam, jangan aim kipas kuat-kuat dekat dia. Semata-mata nak paksa tempercah tu turun. Fokus on comfort, fluids and how your child looks and behaves. And kalau baby bawah 3 bulan dengan tempercah 38 degree ciasa, atau lebih kena jumpa doktor hari tu juga. Untuk any other age, kalau susah bernafas, terlalu laj hajik tak nak minum atau nampak sangat tak sihat. Get them chat. So no, the fan did not cost the fever. Terima kasih kerana menonton.", "brk": "Hook类型: 痛点直击/育儿迷思粉碎\n结构: 抛出长辈迷思 → 科学解释真相 → 给出实用护理指南与红线警示\n为什么火: 直击马来西亚家长常听的长辈迷思，用科学解释打破信息差，实用且极具分享价值。\n改编角度: 针对Puchong区常开冷气/风扇导致孩子夜间酷咳或鼻敏感的痛点，由Dr Chan拍片破解“风扇/冷气导致生病”的迷思。", "my": "宝宝晚上吹风扇就会发烧吗？\n\n爸妈们一定听过这种说法吧？\n\n很多家长以为，是晚上的风扇吹得孩子着凉感冒，才会突然发烧生病。\n\n其实风扇本身不会直接带来病毒或细菌感染，真正引起发烧的是感冒或其它感染问题。\n\n为什么开着风扇睡觉，半夜摸孩子会觉得身体发冷甚至发抖呢？\n\n这是因为当身体受到感染开始发烧时，大脑会把体温设定调高。\n\n这时候孩子的体温正在上升，所以会觉得发冷、甚至出现发抖的情况，并不是风扇直接吹出来的病。\n\n如果孩子本来就很健康也很舒服，不需要因为担心发烧就完全不敢开风扇。\n\n只要确保房间温度刚刚好，不要太热也不要太冷，让孩子能安稳睡觉。\n\n如果孩子已经开始发烧，千万不要把风扇开得太大直接对着孩子吹。\n\n这时候要多留意孩子的水分摄取，看平时的精神状态、呼吸和反应怎么样。\n\n如果宝宝还不到三个月大，体温超过三十八度，或者是大一点的孩子出现呼吸急促、不肯喝水、看起来很不舒服的情况，随时可以带孩子来诊所看看。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！💕", "tags": "DrNisaKhalil, DemamAnak, DemamBayi, KesihatanKanakKanak, PakarKanakKanak", "bait": false, "type": "Video", "likes": 87, "comments": 7, "er": 0.36, "followers": 26413, "date": "2026-10-12", "url": "https://www.instagram.com/p/DeY4nA6Pv0V/", "video": true, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0.7}, {"id": "DfRyGvjGHdY", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Nak anak hebat macam ni, apa rahsianya? 🤔\n\nSoalan ni saya selalu dapat dalam clinic. Dan jawapan yang ramai mak ayah ingat: tambah kelas, push dia lagi.\n\nTapi bila saya tengok 4 budak ni, apa yang mak ayah diorang buat lain sikit:\n\n🇲🇾 Nicol David: mak ayah dia bagi restu bila dia nak pergi jauh kejar minat dia\n🏎️ Kimi Antonelli: mak ayah dia selalu ada kat sebelah\n🎸 Miles: rumah penuh alat muzik, senang je dia nak capai\n🥁 Santi: ayah dia join sekali, main sama-sama\n\nLatihan memang penting. Tapi kajian besar jumpa, dalam sukan latihan cuma terangkan lebih kurang 1 per 5 je. Dan yang menang masa kecik, belum tentu jadi juara dunia.\n\nSebagai paediatrician dan mak, ni yang saya pesan: tak payah kejar menang awal. Cukup dia ada dekat benda yang dia suka. 💜\n\nSlide 10 ada checklist dan tanda bila nak slow down. Simpan dulu, nanti senang tengok balik 🔖\n\n👇 Anak you masuk berapa kelas seminggu? 0, 1-2, atau 3+?\n\nHantar kat kawan yang asyik tambah kelas anak dia 😄\n\nKredit, terima kasih semua 💜\n🇲🇾", "transcript": "", "brk": "Hook类型: 痛点直击+反常识\n结构: 抛出家长迷茫 → 对比名人父母做法 → 科学数据与专家建议 → 给出行动清单\n为什么火: 戳中大马父母过度内卷的焦虑，借名人育儿反思并提供松弛感解法\n改编角度: 针对蒲种区常问“孩子怎么发育好”的家长，借营养与生活方式打破“盲目补习/拼命催促”的迷思", "my": "宝宝总是咳嗽伤风、皮肤湿疹经常痒，看很多医生都还没好？别担心，爸妈们先别着急！❤️\n\n很多爸妈以为，孩子一生病就要吃很多药，或者盲目试各种偏方。\n\n其实不是这样的，最重要的是找到根本原因，做好日常调理和预防。\n\n第一，调整日常生活习惯。\n尝试提供多样化的食物，营造轻松的用餐环境，不强迫孩子进食，让孩子慢慢养成良好的饮食习惯。\n这能减轻肠胃负担，因为良好的营养是健康的基础。\n每天坚持这些小改变，能帮孩子打好健康的底子。\n\n第二，关注过敏和呼吸道护理。\n注意观察孩子对什么环境或食物敏感，减少接触刺激源。\n这能帮孩子少受皮肤痒和咳嗽的困扰，不用总是往诊所跑。\n只要方法对了，孩子慢慢就会舒服很多。\n\n第三，重视定期的生长评估。\n带孩子去评估身高体重和发育里程碑，了解真实的生长状况。\n这能让爸妈心里有底，知道什么时候需要注意，什么时候不用过度担心。\n按科学的方法来照顾，孩子才能健康快乐地长大。\n\n以前很多爸妈遇到孩子经常生病，只能到处问人或者盲目换医生，心里特别焦虑。\n现在通过科学的营养和生活方式指导，爸妈们都能在日常中帮孩子照顾好身体。\n\n宝宝如果经常伤风咳嗽或者有湿疹问题，欢迎来到 Bandar Puteri Puchong 的 Dr Chan Child Specialist Clinic 找我看看。\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n记住，耐心是关键！💕", "tags": "parentingmalaysia, anakhebat, tumbesarananak, drnisakhalil", "bait": false, "type": "Carousel", "likes": 99, "comments": 3, "er": 0.39, "followers": 26413, "date": "2026-11-03", "url": "https://www.instagram.com/p/DfRyGvjGHdY/", "video": false, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0.7}, {"id": "DfMIQ87vVE9", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Orang tanya kerja apa, saya jawab “doktor budak”. Kalau nak sebut semua, tak habis 😅\n\nMak ayah pun sama kan, title kat rumah lagi banyak dari title kat office.\n\nTitle tak rasmi you all apa? Komen kat bawah, saya nak baca 💜\n\n#DoktorKanakKanak #PakarKanakKanak #ParentingMalaysia #MakMakMalaysia", "transcript": "I'm all alone, I sit the free, I'm the night, at night", "brk": "Hook类型: 身份共鸣\n结构: 医生自嘲工作繁多 → 引申父母在家头衔更多 → 互动留言引发共鸣\n为什么火: 用幽默的医生视角切入，精准戳中全职父母身兼数职的疲惫与自豪，互动率高\n改编角度: 以Dr Chan口吻吐槽“看好几个医生都治不好”的湿疹宝宝家长，其实在家里承受着极多隐形压力，引来诊所寻求科学解脱", "my": "宝宝半夜又咳个不停，爸妈们是不是坐在床边看着，心里急得不知道该怎么办？❤️\n\n很多爸妈以为，孩子经常伤风咳嗽、皮肤又长湿疹，只要去药局买罐止咳药水，或者擦几条厚厚的类固醇药膏，就能马上好起来。\n\n别担心，爸妈们先别着急！❤️\n\n其实不是药不够多，而是没有找出真正的原因。孩子经常伤风、经常咳嗽、皮肤反复发痒，很多时候跟营养、气管敏感还有日常的生活习惯有很大关系。\n\n我们可以通过三个具体的方法，慢慢帮孩子把体质调理好。\n\n第一个方法，找出敏感的源头。爸妈们可以留意一下，孩子是在什么时间、接触到什么食物或环境之后开始咳嗽或皮肤发痒。把这些生活细节记录下来，带去看诊时提供给医生，这样才能更精准地找到问题所在。\n\n第二个方法，调整日常的营养。湿疹和气管敏感的孩子，饮食上要特别注意营养均衡。尝试提供多样化的食物，补充足够的微量营养素，帮助孩子建立正常的免疫系统，让身体慢慢恢复自我修复的能力。\n\n第三个方法，营造轻松的用餐环境。千万不要强迫孩子进食，不施压，不贿赂，不强迫。让孩子在开心的气氛下慢慢吃饭，肠胃和免疫系统才能健康发展，慢慢养成良好的饮食习惯。\n\n以前很多爸妈带着孩子看了很多医生都看不好，每天晚上都睡不好觉，心里充满焦虑。等到通过营养和生活方式来调理之后，孩子的抵抗力变好了，半夜咳嗽和皮肤痒的情况也慢慢减少了。\n\n如果您也遇到同样的问题，欢迎随时打电话联系我们，或者直接带孩子来诊所找我做详细的检查。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM", "tags": "DoktorKanakKanak, PakarKanakKanak, ParentingMalaysia, MakMakMalaysia", "bait": false, "type": "Video", "likes": 103, "comments": 2, "er": 0.4, "followers": 26413, "date": "2026-11-01", "url": "https://www.instagram.com/p/DfMIQ87vVE9/", "video": true, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0.7}, {"id": "DfcIzoDPFAf", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Sorry i’m busy now. You can take all my stuff first 😄", "transcript": "Baby baby baby, come the day I saw you", "brk": "Hook类型: 反常识幽默\n结构: 痛点场景 → 婴儿视角反讽 → 幽默金句结尾\n为什么火: 用拟人化婴儿的霸总式幽默直击带娃父母的崩溃日常\n改编角度: 拍Puchong诊所里宝宝看医生时的可爱反差，带出Dr Chan治好湿疹后不再抓痒睡觉的轻松画面", "my": "宝宝夜里总是咳个不停、鼻子不通气？别担心，爸妈们先别着急！\n\n很多家长以为，孩子经常咳嗽伤风，只要吃点药或者喝糖浆就能好。\n\n其实很多时候，宝宝是受到了气管敏感的困扰，单纯吃药很难真正解决问题。\n\n我们要从生活细节开始调整。\n\n第一点，注意保持家里的空气流通。每天定时开窗透气，避免灰尘和异物堆积，让宝宝的呼吸道少受刺激。\n\n第二点，留意孩子的日常饮食。尝试提供多样化的营养食物，少吃油炸和生冷的东西，慢慢帮宝宝打好健康的基础。\n\n第三点，营造轻松的居家环境。不要强迫孩子吃东西或者做不想做的事，保持好心情对免疫力也很重要。\n\n很多爸妈带着孩子看了很多医生都不好，皮肤湿疹经常痒，夜里经常咳嗽，心里特别着急。\n\n以前总觉得孩子生病只能一直看医生吃药，心里特别焦虑。\n\n后来通过营养和生活方式慢慢调整，孩子的抵抗力变好了，也少生病了。\n\n如果您也遇到同样的问题，欢迎带孩子来 Bandar Puteri Puchong 的诊所找我看看，我们一起帮宝宝找回健康。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n#DrChanChildClinic #宝宝挑食 #儿童营养 #育儿知识 #PickyEater", "tags": "", "bait": false, "type": "Video", "likes": 97, "comments": 3, "er": 0.38, "followers": 26413, "date": "2026-11-07", "url": "https://www.instagram.com/p/DfcIzoDPFAf/", "video": true, "ratio": 0, "score": 0.4, "status": "未处理", "x": 0.7}, {"id": "DelQ7gvvdwS", "tracker": "Social Media Research 竞对", "competitor": "dr.nisa.khalil", "caption": "Ingat ya parents! You guys will always be ❤️", "transcript": "Take a second, matter of fact, you should take 4B and think before your people will stay 4B.", "brk": "Hook类型: 痛点直击\n结构: 黄金前三秒指出家长盲点 → 剖析错误育儿做法 → 给出科学专业建议\n为什么火: 直接戳中马来西亚父母对孩子健康焦虑的痛点，引发强烈共鸣与转发。\n改编角度: 结合Dr Chan专长，拍摄“为什么孩子经常咳嗽湿疹看不好”的盲点，引导至Puchong诊所。", "my": "宝宝皮肤总是反复红痒、半夜抓得睡不着，爸妈们看着心疼又不知道该怎么办？\n\n很多爸妈以为，只要买最贵的润肤霜，或者频繁换沐浴露，就能把湿疹彻底擦好。\n\n其实不是，皮肤敏感反复发作，往往是因为忽略了日常饮食和居家环境的根本调理。\n\n第一步，尝试温和清洁。每天用温水帮孩子洗澡，洗澡时间不要太长，避免刺激脆弱的皮肤屏障。\n\n第二步，做好基础保湿。洗完澡后轻轻擦干，马上涂抹成分单纯的保湿霜，帮皮肤锁住水分，减少干燥带来的瘙痒。\n\n第三步，注意饮食调整。记录孩子吃过的食物，观察是不是某些特定食物会让皮肤过敏，慢慢找出并避开过敏原。\n\n很多爸妈以前带着孩子到处看医生，试了很多方法都不见效，心里特别焦虑。\n\n调整日常护理和饮食习惯之后，孩子的皮肤慢慢稳定下来，晚上也能安稳睡觉了。\n\n如果你也遇到同样的情况，欢迎带孩子来Dr Chan Child Specialist Clinic找我们看看。\n\n📍 Dr Chan Child Specialist Clinic\n📞 03-8062 3925\n🕒 营业时间星期一至星期五：8:30AM–1:00PM | 5:30PM–9:00PM 星期六：9:00AM–5:00PM 星期日：9:00AM–2:00PM\n\n记住，耐心是关键！💕", "tags": "", "bait": false, "type": "Video", "likes": 86, "comments": 0, "er": 0.33, "followers": 26413, "date": "2026-10-17", "url": "https://www.instagram.com/p/DelQ7gvvdwS/", "video": true, "ratio": 0, "score": 0.33, "status": "未处理", "x": 0.6}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://kmedlbnlvlbtmockpqfv.supabase.co';
+const ANON = 'sb_publishable_xzEG-KnoW2drudM5oPG1uA_7kcqjxSe';
+document.getElementById('updated').textContent = '数据更新于 2026-12-11 12:14 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
